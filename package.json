@@ -9,7 +9,8 @@
     "snilan",
     "solid-pixel",
     "j3lte",
-    "sebdanielsson"
+    "sebdanielsson",
+    "engeldlgado"
   ],
   "categories": [
     "Web",
@@ -35,9 +36,26 @@
       ]
     }
   ],
+  "preferences": [
+    {
+      "name": "registrarName",
+      "title": "Registrar Name",
+      "description": "Display name of your preferred domain registrar (e.g. Namecheap, GoDaddy, Porkbun). Leave empty to hide the registration action.",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "registrarUrl",
+      "title": "Registrar Search URL",
+      "description": "URL template to search for a domain. Use {domain} as the placeholder for the domain name. Leave empty to hide the registration action.",
+      "type": "textfield",
+      "required": false
+    }
+  ],
   "dependencies": {
     "@raycast/api": "^1.104.1",
-    "@raycast/utils": "^2.2.2"
+    "@raycast/utils": "^2.2.2",
+    "whoiser": "^2.0.0-beta.10"
   },
   "devDependencies": {
     "@raycast/eslint-config": "^2.1.1",
