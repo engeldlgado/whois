@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { formatDate, checkPrivacy, checkWhoisAvailability } from "./whois-domain";
+import { describe, expect, it } from "vitest";
+import { checkPrivacy, checkWhoisAvailability, formatDate } from "./whois-domain";
 
 describe("whois-domain helpers", () => {
   describe("formatDate", () => {
@@ -42,8 +42,8 @@ describe("whois-domain helpers", () => {
     it("returns true if not found keywords exist in text", () => {
       const data = {
         "whois.server": {
-          text: ["No match for domain", "Domain not found"]
-        }
+          text: ["No match for domain", "Domain not found"],
+        },
       };
       expect(checkWhoisAvailability(data)).toBe(true);
     });
@@ -51,8 +51,8 @@ describe("whois-domain helpers", () => {
     it("returns true if error contains not found keywords", () => {
       const data = {
         "whois.server": {
-          error: "object_not_found"
-        }
+          error: "object_not_found",
+        },
       };
       expect(checkWhoisAvailability(data)).toBe(true);
     });
@@ -60,8 +60,8 @@ describe("whois-domain helpers", () => {
     it("returns false if domain is registered", () => {
       const data = {
         "whois.server": {
-          text: ["Domain Name: raycast.com", "Registry Domain ID: 12345"]
-        }
+          text: ["Domain Name: raycast.com", "Registry Domain ID: 12345"],
+        },
       };
       expect(checkWhoisAvailability(data)).toBe(false);
     });
