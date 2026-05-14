@@ -12,33 +12,25 @@ interface DomainDetailProps {
   isLoading: boolean;
 }
 
-function buildMarkdown(domain: string, data: DomainDates | null | undefined, prefs: Preferences): string {
-  if (!data) return `# 🔍 ${domain}\n\nFetching WHOIS data...`;
+function buildMarkdown(domain: string, data: DomainDates | null | undefined): string {
+  if (!data) return `# ${domain}\n\nFetching WHOIS data...`;
 
   if (data.isAvailable) {
-    const lines = [`# ✅ ${domain}`, "", "> This domain is **available** for registration.", ""];
-
-    if (prefs.registrarName && prefs.registrarUrl) {
-      const url = prefs.registrarUrl.replace("{domain}", domain);
-      lines.push(`[Register on ${prefs.registrarName}](${url})`);
-    }
-
-    return lines.join("\n");
+    return [`# ${domain}`, "", "This domain is **available** for registration."].join("\n");
   }
 
-  const lines: string[] = [`# 🌐 ${domain}`, ""];
+  const lines: string[] = [`# ${domain}`, ""];
 
   if (data.isPrivate) {
-    lines.push("> 🔒 Registrant information is protected by privacy.", "");
+    lines.push("Registrant information is protected by privacy.", "");
   }
 
-  if (data.registrar) lines.push(`**Registrar:** ${data.registrar}`, "");
-  if (data.registrationDate) lines.push(`**Registered:** ${data.registrationDate}`, "");
-  if (data.expirationDate) lines.push(`**Expires:** ${data.expirationDate}`, "");
-  if (data.lastUpdateDate) lines.push(`**Last Updated:** ${data.lastUpdateDate}`, "");
-
-  if (data.nameservers && data.nameservers.length > 0) {
-    lines.push("**Nameservers:**", ...data.nameservers.map((ns) => `- \`${ns}\``), "");
+  if (data.rawText) {
+    lines.push("```text");
+    lines.push(data.rawText);
+    lines.push("```");
+  } else {
+    lines.push("Check the metadata panel on the right for full WHOIS details.");
   }
 
   return lines.join("\n");
@@ -46,7 +38,7 @@ function buildMarkdown(domain: string, data: DomainDates | null | undefined, pre
 
 export function DomainDetail({ domain, data, isLoading }: DomainDetailProps) {
   const prefs = getPreferenceValues<Preferences>();
-  const markdown = buildMarkdown(domain, data, prefs);
+  const markdown = buildMarkdown(domain, data);
   const isAvailable = data?.isAvailable === true;
   const isRegistered = !!data && !isAvailable;
 

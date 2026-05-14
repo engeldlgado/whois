@@ -19,8 +19,8 @@ export default function Whois(props: LaunchProps<{ arguments: Arguments.Whois }>
   // For domains: new flow using whoiser + RDAP
   const { data: domainWhoisData, isLoading: domainWhoisLoading } = useDomainWhois(domainOrIp?.input ?? "", isDomain);
 
-  // No valid input resolved yet
-  if (!domainLoading && (!domainOrIp || domainOrIp.ip === null)) {
+  // No valid input resolved yet (AppleScript failed or no input provided)
+  if (!domainLoading && (!domainOrIp || !domainOrIp.input)) {
     const message =
       process.platform === "darwin"
         ? "Cannot find domain or URL from browser"

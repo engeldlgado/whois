@@ -10,6 +10,7 @@ export interface DomainDates {
   nameservers: string[];
   isPrivate: boolean;
   isAvailable: boolean;
+  rawText?: string;
 }
 
 // Custom WHOIS servers for specific TLDs that need explicit routing
@@ -51,7 +52,7 @@ const PRIVACY_KEYWORDS = [
  * Safely format a date string (or first element of a string array) to YYYY-MM-DD.
  * WHOIS records sometimes return arrays for date fields.
  */
-function formatDate(dateStr?: string | string[] | null): string | null {
+export function formatDate(dateStr?: string | string[] | null): string | null {
   const raw = Array.isArray(dateStr) ? dateStr[0] : dateStr;
   if (!raw) return null;
   try {
@@ -63,13 +64,13 @@ function formatDate(dateStr?: string | string[] | null): string | null {
   }
 }
 
-function checkPrivacy(str?: string | null): boolean {
+export function checkPrivacy(str?: string | null): boolean {
   if (!str) return false;
   const lower = str.toLowerCase();
   return PRIVACY_KEYWORDS.some((kw) => lower.includes(kw));
 }
 
-function checkWhoisAvailability(data: Record<string, unknown>): boolean {
+export function checkWhoisAvailability(data: Record<string, unknown>): boolean {
   for (const serverKey in data) {
     const record = data[serverKey] as Record<string, unknown>;
     const text = JSON.stringify(record["text"] ?? []).toLowerCase();
@@ -105,10 +106,19 @@ export async function fetchDomainDates(domainName: string): Promise<DomainDates 
     let isAvailable = false;
     const nameservers: Set<string> = new Set();
     let registrarWhoisServer: string | null = null;
+    let rawText = "";
 
     // --- Parse WHOIS records ---
     for (const serverKey in data) {
       const record = data[serverKey];
+
+      if (record["text"] && Array.isArray(record["text"])) {
+        rawText += `--- WHOIS from ${serverKey} ---\n`;
+        rawText += record["text"].join("\n") + "\n\n";
+      } else if (record["error"]) {
+        rawText += `--- WHOIS Error from ${serverKey} ---\n`;
+        rawText += record["error"] + "\n\n";
+      }
 
       if (record["Registrar WHOIS Server"] && typeof record["Registrar WHOIS Server"] === "string") {
         registrarWhoisServer = record["Registrar WHOIS Server"];
@@ -224,6 +234,7 @@ export async function fetchDomainDates(domainName: string): Promise<DomainDates 
       isPrivate,
       isAvailable,
       nameservers: Array.from(nameservers),
+      rawText: rawText.trim() || undefined,
     };
   } catch (error) {
     console.error(`[WHOIS] Failed to fetch domain dates for ${domainName}:`, error);
